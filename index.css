@@ -1,0 +1,258 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Kanit:wght@300;400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg-obsidian: #070303;
+  --bg-surface: #110707;
+  --bg-surface-elevated: #1a0b0b;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-crimson: rgba(229, 25, 25, 0.36);
+  --accent-crimson: #e51919;
+  --accent-crimson-bright: #ff2a2a;
+  --text-primary: #fafafa;
+  --text-muted: #b0a4a4;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: 'Prompt', 'Kanit', sans-serif;
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  overscroll-behavior: none;
+}
+
+#root {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Balanced headlines */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle crimson ambient radial field for the hero canvas */
+.obsidian-crimson-stage {
+  background:
+    radial-gradient(62% 58% at 18% 42%, rgba(200, 18, 18, 0.28) 0%, rgba(120, 8, 8, 0.12) 45%, rgba(7, 3, 3, 0) 78%),
+    radial-gradient(45% 45% at 88% 82%, rgba(229, 25, 25, 0.16) 0%, rgba(7, 3, 3, 0) 72%),
+    linear-gradient(180deg, #0b0404 0%, #070303 100%);
+}
+
+/* Sleek titanium smartphone bezel inspired by the reference GIF */
+.phone-bezel {
+  background: linear-gradient(145deg, #2d2626 0%, #141010 35%, #241d1d 70%, #0b0808 100%);
+  padding: 10px;
+  border-radius: 42px;
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 60px rgba(229, 25, 25, 0.22);
+}
+
+.phone-screen {
+  border-radius: 32px;
+  background:
+    radial-gradient(100% 70% at 50% 0%, rgba(190, 18, 18, 0.22) 0%, rgba(16, 6, 6, 0.96) 62%, #0a0404 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Glass action button inside phone & crimson primary button */
+.crimson-cta-glow {
+  background: linear-gradient(180deg, #ff2b2b 0%, #d81313 100%);
+  box-shadow:
+    0 12px 32px rgba(229, 25, 25, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), filter 180ms ease;
+}
+
+.crimson-cta-glow:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 16px 40px rgba(229, 25, 25, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.crimson-cta-glow:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.ruby-glass-btn {
+  background: rgba(28, 10, 10, 0.78);
+  border: 1px solid rgba(229, 25, 25, 0.24);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease, border-color 160ms ease;
+}
+
+.ruby-glass-btn:hover {
+  background: rgba(58, 14, 14, 0.85);
+  border-color: rgba(255, 42, 42, 0.5);
+  transform: translateY(-1px);
+}
+
+/* Enhanced Navigation Header Button glow & dropdown */
+.header-nav-glow {
+  position: relative;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, background-color 180ms ease;
+}
+
+.header-nav-glow:hover {
+  border-color: rgba(255, 66, 66, 0.72);
+  background-color: rgba(229, 25, 25, 0.14);
+  box-shadow:
+    0 0 0 1px rgba(255, 66, 66, 0.25),
+    0 0 22px rgba(229, 25, 25, 0.42);
+  transform: translateY(-1px);
+}
+
+.header-nav-glow.is-open {
+  border-color: rgba(255, 66, 66, 0.85);
+  background-color: rgba(229, 25, 25, 0.2);
+  box-shadow: 0 0 26px rgba(229, 25, 25, 0.48);
+}
+
+@keyframes dropdownEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.quick-dropdown-panel {
+  animation: dropdownEnter 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Drag and drop block reorder feedback */
+.block-item-dragging {
+  opacity: 0.45;
+  border-color: #e51919 !important;
+}
+
+.block-item-dragover {
+  border-color: #ff4242 !important;
+  box-shadow: 0 -2px 0 0 #ff4242;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(13, 5, 5, 0.75);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(90, 42, 42, 0.65);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(160, 40, 40, 0.9);
+}
+
+/* Focus rings for WCAG AA accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #ff4242;
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Subtle CTA pulse for exported/preview sales pages */
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(229, 25, 25, 0.42);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(229, 25, 25, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(229, 25, 25, 0);
+  }
+}
+
+.pulse-btn {
+  animation: pulse-ring 2.4s infinite;
+}
+
+/* Floating XR Button styling if spawned by XR Blocks */
+#XRButtonWrapper {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  z-index: 40;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+#XRButtonWrapper h1 {
+  display: none;
+}
+
+.XRButton {
+  background: #140808;
+  color: #fafafa;
+  border: 1px solid rgba(229, 25, 25, 0.45);
+  cursor: pointer;
+  text-transform: none;
+  border-radius: 9999px;
+  font-family: 'Prompt', sans-serif;
+  font-weight: 500;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  min-width: auto;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.XRButton:hover {
+  background: #e51919;
+  border-color: #ff4242;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.XRButton::after {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg width='28' height='28' viewBox='0 0 28 28' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M13.9998 4.66699L12.3548 6.31199L18.8648 12.8337H4.6665V15.167H18.8648L12.3548 21.6887L13.9998 23.3337L23.3332 14.0003L13.9998 4.66699Z' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat center center;
+  background-size: contain;
+}

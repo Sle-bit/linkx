@@ -1,0 +1,78 @@
+{
+  "entities": {
+    "Order": {
+      "title": "Order",
+      "description": "Customer order submitted through the salepage COD checkout form",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Unique order ID" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 128, "description": "Full name of the customer" },
+        "phone": { "type": "string", "minLength": 1, "maxLength": 32, "description": "Contact phone number" },
+        "address": { "type": "string", "minLength": 1, "maxLength": 500, "description": "Full shipping address" },
+        "packageName": { "type": "string", "maxLength": 128, "description": "Selected product package name" },
+        "amount": { "type": "number", "description": "Total order amount in THB" },
+        "paymentMethod": { "type": "string", "enum": ["COD", "PromptPay"], "maxLength": 32, "description": "Payment method (COD or PromptPay)" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "shipped"], "maxLength": 32, "description": "Order status (pending, confirmed, shipped)" },
+        "timestamp": { "type": "string", "maxLength": 64, "description": "Display time string" },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 64, "description": "ISO timestamp of creation" }
+      },
+      "required": ["id", "customerName", "phone", "address", "packageName", "amount", "paymentMethod", "status"]
+    },
+    "PixelConfig": {
+      "title": "PixelConfig",
+      "description": "Configuration for Meta Facebook Pixel tracking and CAPI",
+      "type": "object",
+      "properties": {
+        "pixelId": { "type": "string", "maxLength": 64, "description": "Meta Pixel ID" },
+        "pixelName": { "type": "string", "maxLength": 100, "description": "Display name of pixel" },
+        "isEnabled": { "type": "boolean", "description": "Whether pixel tracking is active" },
+        "testEventCode": { "type": "string", "maxLength": 64, "description": "Meta Events Manager Test Event Code" },
+        "capiAccessToken": { "type": "string", "maxLength": 256, "description": "Conversions API Token" },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64, "description": "Timestamp of last update" }
+      },
+      "required": ["pixelId", "isEnabled"]
+    },
+    "PixelEvent": {
+      "title": "PixelEvent",
+      "description": "Logged Meta Pixel event with payload and tracking timestamp",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Unique event tracking ID" },
+        "eventName": { "type": "string", "minLength": 1, "maxLength": 64, "description": "Standard Meta event name" },
+        "timestamp": { "type": "string", "minLength": 1, "maxLength": 64, "description": "Formatted time string" },
+        "value": { "type": "number", "description": "Monetary value associated with event" },
+        "currency": { "type": "string", "maxLength": 8, "description": "Currency ISO code" },
+        "payloadJson": { "type": "string", "maxLength": 2048, "description": "JSON serialized payload" },
+        "source": { "type": "string", "enum": ["browser", "button_click", "form_submit", "simulation"], "maxLength": 32, "description": "Event trigger source" }
+      },
+      "required": ["id", "eventName", "timestamp", "source"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Admin role marker document for RBAC access control",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 128, "description": "Admin email address" }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Collection of customer orders and leads placed via salepages (public create, admin read/list/update/delete)"
+    },
+    "/pixel_configs/{configId}": {
+      "schema": { "$ref": "#/entities/PixelConfig" },
+      "description": "Configuration document for Facebook Pixel (admin only)"
+    },
+    "/pixel_events/{eventId}": {
+      "schema": { "$ref": "#/entities/PixelEvent" },
+      "description": "Real-time log of tracked Pixel events (public create, admin read/list/delete)"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted admin roster managed out-of-band in Firebase Console"
+    }
+  }
+}

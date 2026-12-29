@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened helpers
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'toptoland@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // Connection test document (single-doc get only)
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // Trusted admin roster (managed out-of-band via Firebase Console)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (adminId == request.auth.uid || isVerifiedAdmin());
+      allow write: if false;
+    }
+
+    // Order validation helper (blueprint-synced)
+    function isValidOrder(data) {
+      return data.keys().hasAll(['id', 'customerName', 'phone', 'address', 'packageName', 'amount', 'paymentMethod', 'status'])
+        && data.keys().hasOnly(['id', 'customerName', 'phone', 'address', 'packageName', 'amount', 'paymentMethod', 'status', 'timestamp', 'createdAt'])
+        && data.id is string && data.id.size() > 0 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.customerName is string && data.customerName.size() > 0 && data.customerName.size() <= 128
+        && data.phone is string && data.phone.size() > 0 && data.phone.size() <= 32
+        && data.address is string && data.address.size() > 0 && data.address.size() <= 500
+        && data.packageName is string && data.packageName.size() <= 128
+        && data.amount is number && data.amount >= 0 && data.amount <= 10000000
+        && data.paymentMethod is string && data.paymentMethod in ['COD', 'PromptPay']
+        && data.status is string && data.status in ['pending', 'confirmed', 'shipped']
+        && (!('timestamp' in data) || (data.timestamp is string && data.timestamp.size() <= 64))
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64));
+    }
+
+    // Orders Collection: Contains customer PII (name, phone, address).
+    // Public checkout can create a pending order; only verified admins can get/list/update/delete.
+    // Note: isValidId() is intentionally NOT applied to `allow list`.
+    match /orders/{orderId} {
+      allow get: if isVerifiedAdmin() && isValidId(orderId);
+      allow list: if isVerifiedAdmin();
+      allow create: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().id == orderId
+        && incoming().status == 'pending';
+      allow update: if isVerifiedAdmin()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'timestamp']);
+      allow delete: if isVerifiedAdmin() && isValidId(orderId);
+    }
+
+    // Pixel Configuration validation helper (blueprint-synced)
+    function isValidPixelConfig(data) {
+      return data.keys().hasAll(['pixelId', 'isEnabled'])
+        && data.keys().hasOnly(['pixelId', 'pixelName', 'isEnabled', 'testEventCode', 'capiAccessToken', 'updatedAt'])
+        && data.pixelId is string && data.pixelId.size() <= 64
+        && data.isEnabled is bool
+        && (!('pixelName' in data) || (data.pixelName is string && data.pixelName.size() <= 100))
+        && (!('testEventCode' in data) || (data.testEventCode is string && data.testEventCode.size() <= 64))
+        && (!('capiAccessToken' in data) || (data.capiAccessToken is string && data.capiAccessToken.size() <= 256))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    // Pixel Config Collection: Contains sensitive CAPI access token; verified admin only.
+    match /pixel_configs/{configId} {
+      allow get: if isVerifiedAdmin() && isValidId(configId);
+      allow list: if isVerifiedAdmin();
+      allow create: if isVerifiedAdmin() && isValidId(configId) && isValidPixelConfig(incoming());
+      allow update: if isVerifiedAdmin() && isValidId(configId) && isValidPixelConfig(incoming());
+      allow delete: if isVerifiedAdmin() && isValidId(configId);
+    }
+
+    // Pixel Event validation helper (blueprint-synced)
+    function isValidPixelEvent(data) {
+      return data.keys().hasAll(['id', 'eventName', 'timestamp', 'source'])
+        && data.keys().hasOnly(['id', 'eventName', 'timestamp', 'value', 'currency', 'payloadJson', 'source'])
+        && data.id is string && data.id.size() > 0 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.eventName is string && data.eventName.size() > 0 && data.eventName.size() <= 64
+        && data.timestamp is string && data.timestamp.size() > 0 && data.timestamp.size() <= 64
+        && data.source is string && data.source in ['browser', 'button_click', 'form_submit', 'simulation']
+        && (!('value' in data) || (data.value is number && data.value >= 0))
+        && (!('currency' in data) || (data.currency is string && data.currency.size() <= 8))
+        && (!('payloadJson' in data) || (data.payloadJson is string && data.payloadJson.size() <= 2048));
+    }
+
+    // Pixel Events Collection: Public visitors can log tracking events; verified admins can read/list/delete.
+    match /pixel_events/{eventId} {
+      allow get: if isVerifiedAdmin() && isValidId(eventId);
+      allow list: if isVerifiedAdmin();
+      allow create: if isValidId(eventId)
+        && isValidPixelEvent(incoming())
+        && incoming().id == eventId;
+      allow delete: if isVerifiedAdmin() && isValidId(eventId);
+    }
+  }
+}
